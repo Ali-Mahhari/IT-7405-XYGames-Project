@@ -1,0 +1,87 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}XY Games{% endblock %} | XY Games</title>
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}"><i class="bi bi-controller"></i> XY <span>Games</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">Home</a></li>
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}" href="{% url 'product_list' %}">Shop</a></li>
+                {% if user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'my_orders' %}active{% endif %}" href="{% url 'my_orders' %}">My Orders</a></li>
+                <li class="nav-item"><a class="nav-link {% if 'tradein' in request.resolver_match.url_name and 'staff' not in request.resolver_match.url_name %}active{% endif %}" href="{% url 'my_tradeins' %}">Trade-ins</a></li>
+                {% endif %}
+                {% if user.is_staff %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {% if 'staff' in request.resolver_match.url_name %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-shield-lock"></i> Staff
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{% url 'staff_dashboard' %}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+                        <li><a class="dropdown-item" href="{% url 'staff_products' %}"><i class="bi bi-box-seam me-2"></i>Inventory</a></li>
+                        <li><a class="dropdown-item" href="{% url 'staff_orders' %}"><i class="bi bi-truck me-2"></i>Orders</a></li>
+                        <li><a class="dropdown-item" href="{% url 'staff_tradeins' %}"><i class="bi bi-arrow-left-right me-2"></i>Trade-ins</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-2"></i>Django admin</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                {% if user.is_authenticated %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'cart' %}"><i class="bi bi-cart3"></i> Cart
+                        {% if cart_count %}<span class="badge rounded-pill text-bg-warning">{{ cart_count }}</span>{% endif %}
+                    </a>
+                </li>
+                <li class="nav-item"><span class="navbar-text mx-lg-2"><i class="bi bi-person-circle"></i> {{ user.username }}</span></li>
+                <li class="nav-item">
+                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+                    </form>
+                </li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+                <li class="nav-item"><a class="btn btn-accent btn-sm ms-lg-2" href="{% url 'signup' %}">Sign up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4">
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="bg-dark text-white-50 py-3 mt-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between">
+        <span>&copy; XY Games - your local video game store</span>
+        <span>New &amp; pre-owned games &middot; Delivery &middot; Trade-ins</span>
+    </div>
+</footer>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

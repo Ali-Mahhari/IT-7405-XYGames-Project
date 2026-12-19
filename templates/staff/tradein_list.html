@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Trade-ins{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-arrow-left-right"></i> Trade-in requests</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">{{ form.status }}</div>
+    <div class="col-md-4"><button class="btn btn-outline-dark" type="submit"><i class="bi bi-funnel"></i> Filter</button></div>
+</form>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Submitted</th><th>Customer</th><th>Game</th><th>Platform</th><th>Condition</th><th>Offer</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for t in tradeins %}
+            <tr>
+                <td>{{ t.submitted_at|date:"d M Y" }}</td>
+                <td>{{ t.user.username }}</td>
+                <td>{{ t.title }}</td><td>{{ t.platform }}</td><td>{{ t.condition }}</td>
+                <td>{% if t.offer_value %}{{ currency }}{{ t.offer_value }}{% else %}-{% endif %}</td>
+                <td><span class="badge text-bg-{{ t.status|status_colour }}">{{ t.status }}</span></td>
+                <td class="text-end"><a href="{% url 'staff_tradein_review' t.pk %}" class="btn btn-sm btn-outline-primary">{% if t.status == "Submitted" %}Review{% else %}Open{% endif %}</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-muted">No trade-in requests found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

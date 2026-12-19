@@ -1,0 +1,25 @@
+{% load store_extras %}
+<div class="card h-100 shadow-sm border-0 product-card">
+    <div class="product-cover {{ product.platform|platform_class }}">
+        <i class="bi {% if product.product_type == 'Console' %}bi-display{% elif product.product_type == 'Accessory' %}bi-joystick{% else %}bi-disc{% endif %}"></i>
+        <small class="mt-1">{{ product.platform }}</small>
+    </div>
+    <div class="card-body d-flex flex-column">
+        <div class="mb-2">
+            <span class="badge {% if product.condition == 'New' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ product.condition }}</span>
+            <span class="badge text-bg-light border">{{ product.genre }}</span>
+        </div>
+        <h6 class="card-title">{{ product.title }}</h6>
+        <div class="mt-auto d-flex justify-content-between align-items-center">
+            <span class="fs-5 fw-bold">{{ currency }}{{ product.price }}</span>
+            {% if not product.in_stock %}
+                <span class="badge text-bg-danger">Out of stock</span>
+            {% elif product.is_low_stock %}
+                <span class="badge text-bg-warning">Only {{ product.quantity }} left</span>
+            {% else %}
+                <span class="badge text-bg-success-subtle text-success-emphasis">In stock</span>
+            {% endif %}
+        </div>
+    </div>
+    <a href="{% url 'product_detail' product.pk %}" class="stretched-link" aria-label="View {{ product.title }}"></a>
+</div>

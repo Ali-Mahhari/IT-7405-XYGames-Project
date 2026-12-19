@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Order details{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Order <small class="text-muted fs-6">#{{ order.pk }}</small></h1>
+    <span class="badge fs-6 text-bg-{{ order.status|status_colour }}">{{ order.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Items</div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead class="table-light"><tr><th>Product</th><th>Unit price</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+                    <tbody>
+                    {% for item in order.items %}
+                    <tr><td>{{ item.title }} <small class="text-muted">({{ item.platform }})</small></td>
+                        <td>{{ currency }}{{ item.unit_price }}</td><td>{{ item.quantity }}</td>
+                        <td class="text-end">{{ currency }}{{ item.line_total }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end">{{ currency }}{{ order.total }}</th></tr></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-truck"></i> Delivery</div>
+            <div class="card-body small">
+                <strong>{{ order.delivery.full_name }}</strong><br>
+                {{ order.delivery.address }}, {{ order.delivery.city }}<br>
+                <i class="bi bi-telephone"></i> {{ order.delivery.phone }}<br>
+                <i class="bi bi-calendar-event"></i> Preferred date: {{ order.delivery.preferred_date|date:"d M Y" }}
+            </div>
+        </div>
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white fw-bold"><i class="bi bi-credit-card"></i> Payment</div>
+            <div class="card-body small">
+                {{ order.payment.status }} by {{ order.payment.method }} ending in {{ order.payment.card_last4 }}<br>
+                Placed: {{ order.created_at|date:"d M Y, H:i" }}
+                {% if user.is_staff %}<br>Customer: {{ order.user.username }} ({{ order.user.email }}){% endif %}
+            </div>
+        </div>
+
+        {% if user.is_staff %}
+            {% if order.next_status_choices %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold"><i class="bi bi-shield-lock"></i> Staff: update status</div>
+                <div class="card-body d-grid gap-2">
+                    {% for value, label in order.next_status_choices %}
+                    <form method="post" action="{% url 'staff_order_status' order.pk %}" class="d-grid">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="{{ value }}">
+                        <button type="submit" class="btn {% if value == 'Cancelled' %}btn-outline-danger{% else %}btn-accent{% endif %}">Mark as {{ label }}</button>
+                    </form>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            <a href="{% url 'staff_orders' %}" class="btn btn-link px-0 mt-2"><i class="bi bi-arrow-left"></i> All orders</a>
+        {% else %}
+            {% if order.can_cancel %}
+            <form method="post" action="{% url 'order_cancel' order.pk %}" onsubmit="return confirm('Cancel this order?');" class="d-grid">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-x-circle"></i> Cancel order</button>
+            </form>
+            {% endif %}
+            <a href="{% url 'my_orders' %}" class="btn btn-link px-0 mt-2"><i class="bi bi-arrow-left"></i> My orders</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

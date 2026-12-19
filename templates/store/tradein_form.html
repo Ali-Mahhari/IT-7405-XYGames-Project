@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New trade-in{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h3">Trade in a game</h1>
+                <p class="text-muted">Tell us about the game. Our staff will review it and send you an offer, then bring the game to the store to get paid.</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "includes/form_fields.html" %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-accent"><i class="bi bi-send"></i> Submit request</button>
+                        <a href="{% url 'my_tradeins' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

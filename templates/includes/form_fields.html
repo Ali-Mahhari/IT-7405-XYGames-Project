@@ -1,0 +1,24 @@
+{# Renders any Django form with Bootstrap markup: label, input, help text and errors #}
+{% if form.non_field_errors %}
+<div class="alert alert-danger">{% for error in form.non_field_errors %}{{ error }}<br>{% endfor %}</div>
+{% endif %}
+{% for field in form %}
+    {% if field.is_hidden %}{{ field }}{% else %}
+    <div class="mb-3">
+        {% if field.widget_type == "radioselect" %}
+            <div class="form-label">{{ field.label }}</div>
+            {% for radio in field %}
+            <div class="form-check form-check-inline">
+                {{ radio.tag }}
+                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+            </div>
+            {% endfor %}
+        {% else %}
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+        {% endif %}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+    </div>
+    {% endif %}
+{% endfor %}

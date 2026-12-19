@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Checkout</h1>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form method="post" novalidate class="card card-body border-0 shadow-sm">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <h2 class="h5"><i class="bi bi-truck"></i> Delivery details</h2>
+            <div class="row">
+                {% for field in form %}{% if forloop.counter <= 5 %}
+                <div class="mb-3 {% if field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}{% endfor %}
+            </div>
+            <h2 class="h5 mt-2"><i class="bi bi-credit-card"></i> Payment</h2>
+            <div class="alert alert-secondary small py-2"><i class="bi bi-info-circle"></i> Payment is simulated for this project. No real card is charged and only the last 4 digits are saved.</div>
+            <div class="row">
+                {% for field in form %}{% if forloop.counter > 5 %}
+                <div class="mb-3 {% if field.name == 'card_name' or field.name == 'card_number' %}col-12{% else %}col-6{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                </div>
+                {% endif %}{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-accent btn-lg"><i class="bi bi-lock"></i> Pay {{ currency }}{{ total }} and place order</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Order summary</div>
+            <ul class="list-group list-group-flush">
+                {% for line in lines %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ line.quantity }} &times; {{ line.product.title }} <small class="text-muted">({{ line.product.platform }})</small></span>
+                    <span>{{ currency }}{{ line.line_total }}</span>
+                </li>
+                {% endfor %}
+                <li class="list-group-item d-flex justify-content-between fw-bold"><span>Total</span><span>{{ currency }}{{ total }}</span></li>
+            </ul>
+        </div>
+        <a href="{% url 'cart' %}" class="btn btn-link px-0 mt-2"><i class="bi bi-arrow-left"></i> Back to cart</a>
+    </div>
+</div>
+{% endblock %}

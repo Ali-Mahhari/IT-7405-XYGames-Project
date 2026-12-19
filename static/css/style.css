@@ -1,0 +1,37 @@
+/* XY Games custom styles (on top of Bootstrap 5) */
+:root {
+    --xy-accent: #7c3aed;
+    --xy-accent-dark: #5b21b6;
+}
+
+body { background-color: #f6f7fb; min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+.navbar-brand { font-weight: 800; letter-spacing: .5px; }
+.navbar-brand span { color: #a78bfa; }
+
+.btn-accent { background-color: var(--xy-accent); border-color: var(--xy-accent); color: #fff; }
+.btn-accent:hover, .btn-accent:focus { background-color: var(--xy-accent-dark); border-color: var(--xy-accent-dark); color: #fff; }
+
+.hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 60%, #7c3aed 100%);
+    color: #fff; border-radius: 1rem;
+}
+
+/* Product cards: coloured "cover" area per platform */
+.product-cover {
+    height: 140px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; color: #fff; border-radius: .5rem .5rem 0 0;
+}
+.product-cover i { font-size: 2.5rem; }
+.plat-ps5, .plat-ps4 { background: linear-gradient(135deg, #1d4ed8, #0b1f5c); }
+.plat-xbox-series-xs, .plat-xbox-one { background: linear-gradient(135deg, #15803d, #0a3a1d); }
+.plat-nintendo-switch { background: linear-gradient(135deg, #dc2626, #7f1d1d); }
+.plat-pc { background: linear-gradient(135deg, #475569, #0f172a); }
+
+.product-card { transition: transform .15s ease, box-shadow .15s ease; }
+.product-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.12) !important; }
+
+.stat-card .display-6 { font-weight: 700; }
+.table td, .table th { vertical-align: middle; }
+footer { font-size: .9rem; }

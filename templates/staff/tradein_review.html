@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Review trade-in{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">Trade-in: {{ tradein.title }}</h1>
+    <span class="badge fs-6 text-bg-{{ tradein.status|status_colour }}">{{ tradein.status }}</span>
+</div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white fw-bold">Request details</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Customer:</strong> {{ tradein.user.username }} ({{ tradein.user.email }})</li>
+                <li class="list-group-item"><strong>Platform:</strong> {{ tradein.platform }}</li>
+                <li class="list-group-item"><strong>Condition:</strong> {{ tradein.condition }}</li>
+                <li class="list-group-item"><strong>Notes:</strong> {{ tradein.notes|default:"None" }}</li>
+                <li class="list-group-item"><strong>Submitted:</strong> {{ tradein.submitted_at|date:"d M Y, H:i" }}</li>
+                {% if tradein.reviewed_at %}<li class="list-group-item"><strong>Reviewed:</strong> {{ tradein.reviewed_at|date:"d M Y, H:i" }}</li>{% endif %}
+                {% if tradein.offer_value %}<li class="list-group-item"><strong>Offer:</strong> {{ currency }}{{ tradein.offer_value }}</li>{% endif %}
+                {% if tradein.staff_comment %}<li class="list-group-item"><strong>Comment:</strong> {{ tradein.staff_comment }}</li>{% endif %}
+            </ul>
+        </div>
+        <a href="{% url 'staff_tradeins' %}" class="btn btn-link px-0 mt-2"><i class="bi bi-arrow-left"></i> All trade-ins</a>
+    </div>
+    <div class="col-lg-7">
+        {% if form %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5">Review request</h2>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% include "includes/form_fields.html" %}
+                    <button type="submit" class="btn btn-accent">Save decision</button>
+                </form>
+            </div>
+        </div>
+        {% elif tradein.status == "Approved" %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5">Complete trade-in</h2>
+                <p>When the customer brings the game to the store and accepts the offer of <strong>{{ currency }}{{ tradein.offer_value }}</strong>, mark the trade-in as completed. The game will be added to the inventory as a pre-owned product.</p>
+                <form method="post" action="{% url 'staff_tradein_complete' tradein.pk %}" onsubmit="return confirm('Mark this trade-in as completed and add the game to stock?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check2-circle"></i> Mark as completed</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-secondary">This request is {{ tradein.status|lower }}. No further action is needed.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

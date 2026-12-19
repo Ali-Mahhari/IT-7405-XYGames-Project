@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-receipt"></i> My orders</h1>
+{% if orders %}
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Date</th><th>Items</th><th>Total</th><th>Delivery date</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
+                <td>{{ order.items|length }} item{{ order.items|length|pluralize }}</td>
+                <td>{{ currency }}{{ order.total }}</td>
+                <td>{{ order.delivery.preferred_date|date:"d M Y" }}</td>
+                <td><span class="badge text-bg-{{ order.status|status_colour }}">{{ order.get_status_display }}</span></td>
+                <td class="text-end"><a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">You haven't placed any orders yet. <a href="{% url 'product_list' %}" class="alert-link">Start shopping</a>.</div>
+{% endif %}
+{% endblock %}

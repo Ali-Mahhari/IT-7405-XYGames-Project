@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}{{ product.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Shop</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'product_list' %}?platform={{ product.platform|urlencode }}">{{ product.platform }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.title }}</li>
+    </ol>
+</nav>
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="product-cover {{ product.platform|platform_class }} rounded-3 shadow-sm" style="height: 300px;">
+            <i class="bi {% if product.product_type == 'Console' %}bi-display{% elif product.product_type == 'Accessory' %}bi-joystick{% else %}bi-disc{% endif %}" style="font-size: 5rem;"></i>
+            <span class="mt-2">{{ product.platform }}</span>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <h1 class="h2">{{ product.title }}</h1>
+        <div class="mb-3">
+            <span class="badge {% if product.condition == 'New' %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ product.condition }}</span>
+            <span class="badge text-bg-light border">{{ product.product_type }}</span>
+            <span class="badge text-bg-light border">{{ product.genre }}</span>
+        </div>
+        <p class="display-6 fw-bold">{{ currency }}{{ product.price }}</p>
+        <p>{{ product.description|default:"No description available." }}</p>
+
+        {% if not product.in_stock %}
+            <div class="alert alert-danger"><i class="bi bi-x-circle"></i> Out of stock</div>
+        {% else %}
+            <p class="{% if product.is_low_stock %}text-warning-emphasis{% else %}text-success{% endif %}">
+                <i class="bi bi-check-circle"></i> {{ product.quantity }} in stock{% if product.is_low_stock %} - order soon!{% endif %}
+            </p>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'cart_add' product.pk %}" class="row g-2 align-items-end" style="max-width: 360px;">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'cart' %}">
+                <div class="col-4">
+                    <label for="qty" class="form-label">Qty</label>
+                    <input type="number" id="qty" name="quantity" value="1" min="1" max="{{ product.quantity }}" class="form-control">
+                </div>
+                <div class="col-8"><button type="submit" class="btn btn-accent w-100"><i class="bi bi-cart-plus"></i> Add to cart</button></div>
+            </form>
+            {% else %}
+            <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-accent"><i class="bi bi-box-arrow-in-right"></i> Log in to order</a>
+            {% endif %}
+        {% endif %}
+
+        {% if user.is_staff %}
+        <hr>
+        <a href="{% url 'staff_product_edit' product.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit product</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

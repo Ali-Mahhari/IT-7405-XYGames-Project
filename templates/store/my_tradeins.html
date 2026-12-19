@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}My trade-ins{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-arrow-left-right"></i> My trade-ins</h1>
+    <a href="{% url 'tradein_create' %}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> New request</a>
+</div>
+{% if tradeins %}
+<div class="row row-cols-1 row-cols-md-2 g-3">
+    {% for t in tradeins %}
+    <div class="col">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h2 class="h6 mb-1">{{ t.title }}</h2>
+                    <span class="badge text-bg-{{ t.status|status_colour }}">{{ t.status }}</span>
+                </div>
+                <p class="small text-muted mb-2">{{ t.platform }} &middot; {{ t.condition }} &middot; submitted {{ t.submitted_at|date:"d M Y" }}</p>
+                {% if t.status == "Approved" %}
+                    <div class="alert alert-primary py-2 mb-0 small">Offer: <strong>{{ currency }}{{ t.offer_value }}</strong>. Bring the game to the store to accept the offer.{% if t.staff_comment %}<br>{{ t.staff_comment }}{% endif %}</div>
+                {% elif t.status == "Rejected" %}
+                    <div class="alert alert-danger py-2 mb-0 small">Reason: {{ t.staff_comment }}</div>
+                {% elif t.status == "Completed" %}
+                    <div class="alert alert-success py-2 mb-0 small">Completed - you received {{ currency }}{{ t.offer_value }}. Thank you!</div>
+                {% else %}
+                    <div class="alert alert-warning py-2 mb-0 small">Waiting for staff review.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">You have no trade-in requests yet. <a href="{% url 'tradein_create' %}" class="alert-link">Submit one now</a>.</div>
+{% endif %}
+{% endblock %}

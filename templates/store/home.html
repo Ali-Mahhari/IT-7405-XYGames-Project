@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-4 shadow">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold">New and pre-owned games, delivered.</h1>
+            <p class="lead">Browse our in-store stock online, order for delivery, or trade in the games you've finished with.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-light btn-lg me-2 mb-2"><i class="bi bi-bag"></i> Shop now</a>
+            <a href="{% url 'tradein_create' %}" class="btn btn-outline-light btn-lg mb-2"><i class="bi bi-arrow-left-right"></i> Trade in a game</a>
+        </div>
+        <div class="col-lg-4 text-center d-none d-lg-block"><i class="bi bi-controller" style="font-size: 9rem;"></i></div>
+    </div>
+</section>
+
+<h2 class="h5 mb-3">Shop by platform</h2>
+<div class="d-flex flex-wrap gap-2 mb-4">
+    {% for platform in platforms %}
+    <a class="btn btn-outline-dark" href="{% url 'product_list' %}?platform={{ platform|urlencode }}&sort=price">{{ platform }}</a>
+    {% endfor %}
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <h3 class="h6"><i class="bi bi-box-seam text-primary"></i> Live stock</h3>
+        <p class="mb-0 text-muted small">What you see online is what we have on our shelves right now.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <h3 class="h6"><i class="bi bi-truck text-success"></i> Home delivery</h3>
+        <p class="mb-0 text-muted small">Pay online and pick a delivery date that suits you.</p>
+    </div></div></div>
+    <div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+        <h3 class="h6"><i class="bi bi-arrow-left-right text-danger"></i> Trade-ins</h3>
+        <p class="mb-0 text-muted small">Send us a request online and get an offer from our staff.</p>
+    </div></div></div>
+</div>
+
+<h2 class="h5 mb-3">Latest arrivals</h2>
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for product in latest %}
+    <div class="col">{% include "includes/product_card.html" %}</div>
+    {% empty %}
+    <p class="text-muted">No products yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

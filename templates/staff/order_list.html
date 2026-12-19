@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load store_extras %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3"><i class="bi bi-truck"></i> Orders</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">{{ form.status }}</div>
+    <div class="col-md-4"><button class="btn btn-outline-dark" type="submit"><i class="bi bi-funnel"></i> Filter</button></div>
+</form>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Placed</th><th>Customer</th><th>Items</th><th>Total</th><th>Deliver on</th><th>City</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
+                <td>{{ order.user.username }}</td>
+                <td>{{ order.items|length }}</td>
+                <td>{{ currency }}{{ order.total }}</td>
+                <td>{{ order.delivery.preferred_date|date:"d M Y" }}</td>
+                <td>{{ order.delivery.city }}</td>
+                <td><span class="badge text-bg-{{ order.status|status_colour }}">{{ order.get_status_display }}</span></td>
+                <td class="text-end"><a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">Open</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-muted">No orders found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
